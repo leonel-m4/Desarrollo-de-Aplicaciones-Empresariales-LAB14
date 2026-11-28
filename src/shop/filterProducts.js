@@ -7,5 +7,15 @@
 // Los tres filtros se COMBINAN: un producto aparece solo si cumple todos los que están activos.
 // Devuelve un arreglo nuevo con el orden original. Pista: src/test/filterProducts.test.js.
 export function filterProducts(products, { query = "", category = "all", maxPrice = null } = {}) {
-  return products;
+  const text = typeof query === "string" ? query.trim().toLowerCase() : "";
+  const byCategory = Boolean(category) && category !== "all";
+  const byPrice = maxPrice !== null && maxPrice !== undefined;
+
+  // Un solo filter con las tres condiciones unidas por &&: el producto tiene que cumplir TODAS las activas.
+  return products.filter(
+    (p) =>
+      (text === "" || p.name.toLowerCase().includes(text)) &&
+      (!byCategory || p.category === category) &&
+      (!byPrice || p.price <= maxPrice)
+  );
 }
