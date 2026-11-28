@@ -20,6 +20,19 @@ export function validateOrder(order, catalog) {
     errors.push({ field: "address", code: "direccion" });
   }
 
+  // Las líneas del pedido: que haya alguna, que cada producto exista, que la cantidad sea un entero >= 1 y que alcance
+  // el stock del catálogo. Sin esto, el servidor no puede revalidar lo que manda el navegador.
+  const lines = Array.isArray(order?.lines) ? order.lines : [];
+  if (lines.length === 0) errors.push({ field: "lines", code: "vacio" });
+  lines.forEach((line, i) => {
+    const field = `lines[${i}]`;
+    const product = catalog.find((p) => p.id === line?.productId);
+    const qty = line?.qty;
+    if (!product) errors.push({ field, code: "producto" });
+    if (!Number.isInteger(qty) || qty < 1) errors.push({ field, code: "cantidad" });
+    else if (product && qty > product.stock) errors.push({ field, code: "stock" });
+  });
+
   if (!PAYMENT_METHODS.includes(order?.payment?.method)) {
     errors.push({ field: "payment", code: "pago" });
   }
